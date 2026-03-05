@@ -1,0 +1,16 @@
+sampling_rate: 1
+
+vibration_rms:
+  mean: 2.0
+  std: 0.3
+  threshold_k: 3
+
+motor_current:
+  mean: 15.0
+  std: 2.0
+  threshold_k: 3
+
+bearing_temperature:
+  mean: 60.0
+  std: 4.0
+  threshold_k: 3
