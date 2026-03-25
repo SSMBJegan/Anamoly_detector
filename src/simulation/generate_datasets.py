@@ -1,18 +1,21 @@
-from sensor_simulator import generate_sensor_data
 import os
+from src.simulation.sensor_simulator import generate_sensor_data
 
-os.makedirs("data/raw", exist_ok=True)
+# ---------------- ROOT PATH FIX ----------------
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../"))
+DATA_DIR = os.path.join(BASE_DIR, "data", "raw")
 
-# Normal dataset
-normal_data = generate_sensor_data(samples=500)
-normal_data.to_csv("data/raw/normal_operation.csv", index=False)
+os.makedirs(DATA_DIR, exist_ok=True)
 
-# Spike anomaly dataset
-spike_data = generate_sensor_data(samples=500, anomaly_type="spike")
-spike_data.to_csv("data/raw/sudden_spike_anomaly.csv", index=False)
+# ---------------- GENERATE DATA ----------------
+normal_path = os.path.join(DATA_DIR, "normal_operation.csv")
+spike_path = os.path.join(DATA_DIR, "sudden_spike_anomaly.csv")
+freeze_path = os.path.join(DATA_DIR, "sensor_freeze_anomaly.csv")
 
-# Freeze anomaly dataset
-freeze_data = generate_sensor_data(samples=500, anomaly_type="freeze")
-freeze_data.to_csv("data/raw/sensor_freeze_anomaly.csv", index=False)
+generate_sensor_data(1000).to_csv(normal_path, index=False)
+generate_sensor_data(1000, "spike").to_csv(spike_path, index=False)
+generate_sensor_data(1000, "freeze").to_csv(freeze_path, index=False)
 
-print("All datasets generated successfully!")
+# ---------------- LOG ----------------
+print("✅ 1000-sample datasets generated successfully!")
+print(f"📁 Saved to: {DATA_DIR}")

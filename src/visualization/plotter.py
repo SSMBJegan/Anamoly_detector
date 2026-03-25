@@ -1,43 +1,25 @@
 import matplotlib.pyplot as plt
+import pandas as pd   # 🔥 ADD THIS LINE
 
 def plot_anomalies(df, sensor_col, save_path=None):
+
     fig, ax1 = plt.subplots(figsize=(12, 5))
 
-    # Sensor trend
-    ax1.plot(
-        df["time"],
-        df[sensor_col],
-        label=sensor_col.replace("_", " ").title(),
-        color="#1f77b4",
-        linewidth=2
-    )
-    ax1.set_xlabel("Time Index")
-    ax1.set_ylabel(sensor_col.replace("_", " ").title(), color="#1f77b4")
-    ax1.tick_params(axis="y", labelcolor="#1f77b4")
+    # Ensure time is datetime
+    df["time"] = pd.to_datetime(df["time"])
 
-    # Anomaly intensity (secondary axis)
-    ax2 = ax1.twinx()
-    ax2.plot(
-        df["time"],
-        df["anomaly"],
-        linestyle="--",
-        color="orange",
-        label="Anomaly Intensity",
-        alpha=0.8
-    )
-    ax2.set_ylabel("Anomaly Level", color="orange")
-    ax2.tick_params(axis="y", labelcolor="orange")
+    # Plot sensor data
+    ax1.plot(df["time"], df[sensor_col], linewidth=2)
+    ax1.set_xlabel("Timestamp")
+    ax1.set_ylabel(sensor_col)
 
-    # Highlight anomaly regions
-    for idx in df[df["anomaly"] == 1]["time"]:
-        ax1.axvline(idx, color="red", alpha=0.12)
+    # Highlight anomalies
+    anomalies = df[df["anomaly"] == 1]
+    ax1.scatter(anomalies["time"], anomalies[sensor_col], color="red")
 
-    fig.suptitle("Industrial Sensor Trend with Anomaly Detection", fontsize=14)
-
-    ax1.legend(loc="upper left")
-    ax2.legend(loc="upper right")
-
-    fig.tight_layout()
+    plt.xticks(rotation=45)
+    plt.title("Sensor Trend with Anomalies")
+    plt.tight_layout()
 
     if save_path:
         fig.savefig(save_path)

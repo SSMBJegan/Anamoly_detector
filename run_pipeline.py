@@ -10,39 +10,55 @@ from src.evaluation.metrics import calculate_metrics
 def run_pipeline(dataset_path, output_name, sensor_to_plot):
     """
     End-to-end pipeline:
-    Raw data -> Preprocessing -> Anomaly detection
-    -> Save processed data -> Plot -> Metrics
+    Raw → Clean → Detect → Save → Plot → Metrics
     """
 
+    # ---------------- CREATE FOLDERS ----------------
     os.makedirs("data/processed", exist_ok=True)
     os.makedirs("results/plots", exist_ok=True)
 
-    # Load raw data
+    # ---------------- LOAD DATA ----------------
     data = pd.read_csv(dataset_path)
 
-    # Preprocess
+    # ---------------- HANDLE TIMESTAMP ----------------
+    if "time" in data.columns:
+        data["time"] = pd.to_datetime(data["time"])
+
+    # ---------------- CLEAN DATA ----------------
     data = clean_data(data)
 
-    # Detect anomalies
+    # ---------------- ANOMALY DETECTION ----------------
     data = detect_anomalies(data)
 
-    # Save processed data
+    # ---------------- SAVE PROCESSED DATA ----------------
     processed_path = f"data/processed/{output_name}.csv"
     data.to_csv(processed_path, index=False)
 
-    # ✅ FIXED FUNCTION CALL
-    plot_anomalies(
+    # ---------------- PLOT ----------------
+    plot_path = f"results/plots/{output_name}_{sensor_to_plot}.png"
+
+    fig = plot_anomalies(
         data,
         sensor_col=sensor_to_plot,
-        save_path=f"results/plots/{output_name}_{sensor_to_plot}.png"
+        save_path=plot_path
     )
 
-    # Metrics
+    # ---------------- METRICS ----------------
     metrics = calculate_metrics(data)
-    print(f"\nResults for {output_name}")
-    print(metrics)
+
+    print("\n" + "="*50)
+    print(f"📊 RESULTS FOR: {output_name.upper()}")
+    print("="*50)
+    print(f"Total Samples       : {metrics['total_samples']}")
+    print(f"Detected Anomalies  : {metrics['detected_anomalies']}")
+    print(f"Anomaly Percentage  : {metrics['anomaly_percentage']}%")
+    print("="*50)
+    print(f"📁 Processed Data Saved : {processed_path}")
+    print(f"📈 Plot Saved          : {plot_path}")
+    print("="*50 + "\n")
 
 
+# ================= MAIN =================
 if __name__ == "__main__":
 
     run_pipeline(
